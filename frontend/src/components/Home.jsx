@@ -9,8 +9,17 @@ export default function Home() {
             <div className="overlay"></div>
 
             <div className='content'>
-                <h1 className='landingH1Title'>Progetto a Zurigo Stazione</h1>
-                <a href="#contest" className='scroll-button'> DOWN ↓ </a>
+                <h1>Passantenfrequenzen Zürich</h1>
+                <h2>Interaktive Analyse und Exploration der Fussgängerströme an der Bahnhofstrasse</h2>
+                <a href="#contest" className='scroll-button'> WEITER ↓ </a>
+            </div>
+            <div>
+                <a className="credits-video" href="https://www.pexels.com/it-it/video/persone-stazione-dei-treni-interni-passeggeri-15118044/"
+                    target='_blank'
+                    rel="noopener noreferrer">
+                    ©Pexels -
+                    The4KTravelChannel Travel
+                </a>
             </div>
         </div >
     )

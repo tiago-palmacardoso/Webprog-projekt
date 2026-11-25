@@ -4,6 +4,22 @@
     box-sizing: border-box;
 }
 
+:root {
+    --bg: #F3EBDD;
+    --card: #FBF7F0;
+    --line: #DDD0BA;
+    --text: #2B2620;
+    --muted: #6E6455;
+    --primary: #34524A;
+    --primary-soft: #E1E8E1;
+    --accent: #C8663A;
+    --accent-soft: #E4A27C;
+
+    --header-bg: #1F3A33;
+    --header-text: #F3EBDD;
+    --header-muted: #C9BFA9;
+}
+
 html {
     scroll-behavior: smooth;
 }
@@ -12,4 +28,6 @@ body {
     margin: 0;
     padding: 0;
     font-family: "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
 }

@@ -5,9 +5,15 @@ import Home from './components/Home';
 import Contest from './components/Contest';
 import ZurichMap from './components/ZurichMap';
 import Charts from './components/Charts';
+import Sidebar from './components/Sidebar';
+import { useState } from 'react';
 
 
 export default function App() {
+  //Map
+  const [selectedPoly, setSelectedPoly] = useState({})
+
+
   return (
     <div className='app'>
       <Header />
@@ -16,7 +22,11 @@ export default function App() {
 
       <div className='sections'>
         <Contest />
-        <ZurichMap />
+        <div className='map-section'>
+          <Sidebar />
+          <ZurichMap setSelectedPoly={setSelectedPoly} />
+        </div>
+
         <Charts />
 
       </div >

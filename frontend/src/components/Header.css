@@ -8,22 +8,22 @@
     justify-content: space-evenly;
     gap: 30px;
     z-index: 100;
-    background-color: #1f3a33b4;
+    background-color: var(--header-bg);
     backdrop-filter: blur(10px);
     box-sizing: border-box;
 }
 
 .header a {
-    color: #F3EBDD;
+    color: var(--header-text);
     font-weight: 1000;
     transition: color 0.3s;
-    border: 2px inset #E4A27C;
+    border: 2px inset var(--accent);
     padding: 10px;
     border-radius: 50px;
     text-decoration: none;
 }
 
 .header a:hover {
-    color: #E4A27C;
+    color: var(--accent);
     background-color: #F3EBDD;
 }
