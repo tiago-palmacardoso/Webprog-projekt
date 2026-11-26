@@ -25,5 +25,5 @@
 
 .header a:hover {
     color: var(--accent);
-    background-color: #F3EBDD;
+    background-color: var(--bg);
 }

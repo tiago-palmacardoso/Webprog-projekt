@@ -4,13 +4,16 @@ import Typography from '@mui/material/Typography';
 import Slider from '@mui/material/Slider';
 import Card from '@mui/material/Card';
 
-export default function Sidebar() {
+export default function Sidebar({ selectedPoly }) {
     return (
         <div className='aside'>
             <Card sx={{ minWidth: 350 }}>
                 <CardContent>
-                    <h1>Titolo card</h1>
+                    <Typography variant='h5' component="div" gutterBottom>
+                        Informationen zur Umgebung
+                    </Typography>
                     <p>DATI</p>
+                    <p ></p>
 
                 </CardContent>
             </Card>

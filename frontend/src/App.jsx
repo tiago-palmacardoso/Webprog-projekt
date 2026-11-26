@@ -23,7 +23,7 @@ export default function App() {
       <div className='sections'>
         <Contest />
         <div className='map-section'>
-          <Sidebar />
+          <Sidebar selectedPoly={selectedPoly} />
           <ZurichMap setSelectedPoly={setSelectedPoly} />
         </div>
 

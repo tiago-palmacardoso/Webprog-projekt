@@ -4,7 +4,7 @@ export default function Footer() {
     return (
         <footer id="credits" className='footer' >
             <span>
-                Ein Projekt von Tiago Palma Cardoso & Antoine Balestra
+                Ein Projekt von Antoine Balestra & Tiago Palma Cardoso
             </span>
             <span>
                 © 2026 - Webprogrammierung HS26

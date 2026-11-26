@@ -7,7 +7,7 @@
     justify-content: space-between;
     align-items: center;
     z-index: 1;
-    color: #F3EBDD;
-    background-color: rgba(31, 58, 51, 0.6);
+    color: var(--bg);
+    background-color: var(--header-bg);
 
 }
