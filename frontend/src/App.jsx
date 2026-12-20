@@ -9,7 +9,6 @@ import Footer from "./components/Footer";
 import "./App.css";
 
 export default function App() {
-  // Solo una lista di nomi, es: ["Bahnhofstrasse (Nord)"]
   const [selectedZones, setSelectedZones] = useState([]);
   const [year, setYear] = useState("all");
   const [month, setMonth] = useState("all");
@@ -31,11 +30,16 @@ export default function App() {
   return (
     <div className="app">
       <Header />
-      <Home />
+      <section id="home">
+        <Home />
+      </section>
 
       <div className="sections">
-        <Contest />
-        <div className="map-section">
+        <section id="contest">
+          <Contest />
+        </section>
+
+        <div id="map" className="map-section">
           <Sidebar
             selectedZones={selectedZones}
             year={year}
@@ -49,16 +53,21 @@ export default function App() {
             onToggleZone={toggleZone}
           />
         </div>
-        <Charts
-          selectedZones={selectedZones}
-          year={year}
-          month={month}
-          onToggleZone={toggleZone}
-          onReset={resetFilters}
-        />
+
+        <section id="charts">
+          <Charts
+            selectedZones={selectedZones}
+            year={year}
+            month={month}
+            onToggleZone={toggleZone}
+            onReset={resetFilters}
+          />
+        </section>
       </div>
 
-      <Footer />
+      <footer id="credits">
+        <Footer />
+      </footer>
     </div>
   );
 }
