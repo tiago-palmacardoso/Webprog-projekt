@@ -54,3 +54,44 @@ def exploration(
         hour_from=hour_from,
         hour_to=hour_to,
     )
+
+
+@app.get("/api/summary")
+def summary(
+    locations: str | None = None,
+    year: str | None = None,
+    month: str | None = None,
+):
+    # Stessa pulizia di charts.py: esclude il periodo di test pre-03.03.2022 e converte in ora locale
+    sub = df[df["timestamp"] >= "2022-03-03"].copy()
+    sub["ts_local"] = sub["timestamp"].dt.tz_convert("Europe/Zurich")
+
+    # Anni e mesi disponibili (per riempire le tendine della Sidebar)
+    years = sorted(sub["ts_local"].dt.year.unique().astype(str).tolist())
+    year_sub = (
+        sub if not year or year == "all" else sub[sub["ts_local"].dt.year == int(year)]
+    )
+    months = sorted(f"{m:02d}" for m in year_sub["ts_local"].dt.month.unique().tolist())
+
+    # Filtra per zone, anno e mese
+    loc_list = (
+        [x.strip() for x in locations.split(",") if x.strip()] if locations else None
+    )
+    if loc_list:
+        sub = sub[sub["location_name"].isin(loc_list)]
+    if year and year != "all":
+        sub = sub[sub["ts_local"].dt.year == int(year)]
+    if month and month != "all":
+        sub = sub[sub["ts_local"].dt.month == int(month)]
+
+    return {
+        "years": years,
+        "months": months,
+        "total": int(sub["pedestrians_count"].sum()),
+        "adults": int(sub["adult_pedestrians_count"].sum()),
+        "children": int(sub["child_pedestrians_count"].sum()),
+        "ltr": int(sub["ltr_pedestrians_count"].sum()),
+        "rtl": int(sub["rtl_pedestrians_count"].sum()),
+        "ltr_label": sub["ltr_label"].iloc[0] if not sub.empty else "Richtung LTR",
+        "rtl_label": sub["rtl_label"].iloc[0] if not sub.empty else "Richtung RTL",
+    }
