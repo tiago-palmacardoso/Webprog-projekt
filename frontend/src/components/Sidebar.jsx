@@ -1,13 +1,12 @@
-import './Sidebar.css'
-import { Card, CardContent, Typography, Box, TextField, MenuItem, Divider } from '@mui/material';
-import { useState } from 'react';
-import TeilData from '../data/Teildatensatz.json'
+import './Sidebar.css';
+import { Card, CardContent, Typography, Box, TextField, MenuItem, Divider, Button } from '@mui/material';
+import TeilData from '../data/Teildatensatz.json';
 
-export default function Sidebar({ selectedPoly }) {
-    const [year, setYear] = useState('all');
-    const [month, setMonth] = useState('all');
-
-    const zoneId = selectedPoly?.properties?.hystreet_location_id;
+export default function Sidebar({ selectedZones = [], year, setYear, month, setMonth, onReset }) {
+    const zoneLabel =
+        selectedZones.length === 0
+            ? 'Alle 4 Zonen'
+            : selectedZones.join(', ');
 
     // Estrae solo gli anni e i mesi realmente presenti in Teildatensatz.json
     const years = [...new Set(TeilData.map((r) => r.timestamp.slice(0, 4)))].sort();
@@ -19,7 +18,7 @@ export default function Sidebar({ selectedPoly }) {
 
     // Filtra i dati per zona, anno e mese
     const rows = TeilData.filter((r) =>
-        Number(r.location_id) === Number(zoneId) &&
+        (selectedZones.length === 0 || selectedZones.includes(r.location_name)) &&
         (year === 'all' || r.timestamp.startsWith(year)) &&
         (month === 'all' || r.timestamp.slice(5, 7) === month)
     );
@@ -40,7 +39,7 @@ export default function Sidebar({ selectedPoly }) {
                     <Typography variant='h5' component="div" gutterBottom>
                         Informationen zur Umgebung
                     </Typography>
-                    <p><strong>Zone:</strong> {selectedPoly?.properties?.name ?? 'Wähle eine Zone'}</p>
+                    <p><strong>Zone:</strong> {zoneLabel}</p>
 
                     <Box sx={{ display: 'flex', gap: 2, my: 2 }}>
                         <TextField
@@ -51,7 +50,7 @@ export default function Sidebar({ selectedPoly }) {
                             value={year}
                             onChange={(e) => {
                                 setYear(e.target.value);
-                                setMonth('all'); // Resetta il mese quando cambi anno
+                                setMonth('all');
                             }}
                         >
                             <MenuItem value="all">Alle</MenuItem>
@@ -70,24 +69,26 @@ export default function Sidebar({ selectedPoly }) {
                             {months.map((m) => <MenuItem key={m} value={m}>{m}</MenuItem>)}
                         </TextField>
                     </Box>
+
+                    <Button variant="outlined" size="small" onClick={onReset} sx={{ mb: 2 }}>
+                        Filter zurücksetzen
+                    </Button>
+
                     <div>
-                        <p> Passanten gesamt: {total}</p>
-                        <p> Total Erwachsene: {adults}</p>
-                        <p> Total Kinder: {children}</p>
+                        <p>Passanten gesamt: {total}</p>
+                        <p>Total Erwachsene: {adults}</p>
+                        <p>Total Kinder: {children}</p>
                     </div>
 
                     <Divider sx={{ my: 2 }} />
 
-                    <div >
+                    <div>
                         <p><strong>Fahrtrichtungen:</strong></p>
                         <p>{ltrLabel}: {dirBahnhof}</p>
                         <p>{rtlLabel}: {dirBurkliplatz}</p>
                     </div>
-
-
                 </CardContent>
             </Card>
-
         </div>
-    )
+    );
 }

@@ -1,6 +1,38 @@
+.charts-section {
+    width: 100%;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 32px 36px;
+    box-sizing: border-box;
+    background-color: #FAF6EE;
+    border: 1px solid #E5DFD3;
+    border-radius: 24px;
+}
+
 .charts {
     display: flex;
+    flex-direction: row;
+    gap: 32px;
+    align-items: flex-start;
     width: 100%;
-    min-height: 100vh;
-    scroll-margin-top: 80px;
+}
+
+.charts>div {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.time-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: #1F3B32;
+}
+
+@media (max-width: 900px) {
+    .charts {
+        flex-direction: column;
+    }
 }
