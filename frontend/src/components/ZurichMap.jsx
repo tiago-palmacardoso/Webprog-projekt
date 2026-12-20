@@ -2,11 +2,9 @@ import './ZurichMap.css';
 import { MapContainer, TileLayer, GeoJSON, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import zurich_bahnhof_poly from "../data/zurich_bahnhof_polygons.json";
-import TeilData from "../data/Teildatensatz.json";
 
-export default function ZurichMap({ selectedPoly, setSelectedPoly }) {
+export default function ZurichMap({ selectedZones = [], onToggleZone }) {
     const measureZones = zurich_bahnhof_poly.features;
-
 
     return (
         <MapContainer
@@ -18,23 +16,19 @@ export default function ZurichMap({ selectedPoly, setSelectedPoly }) {
         >
             <TileLayer
                 url="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg"
-                attribution='&copy; <a href=" https://www.swisstopo.admin.ch/">swisstopo</a>'
+                attribution='&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>'
                 minZoom={15}
                 maxZoom={20}
                 bounds={[[45.398181, 5.140242], [48.230651, 11.47757]]}
             />
 
             {measureZones.map((zone) => {
-                const zoneID = zone.properties.hystreet_location_id;
-                const isSelected = selectedPoly?.properties?.hystreet_location_id === zoneID;
-
-                const zoneTotal = TeilData
-                    .filter((r) => Number(r.location_id) === Number(zoneID))
-                    .reduce((sum, r) => sum + (r.pedestrians_count || 0), 0).toLocaleString('de-CH');
+                const name = zone.properties.name;
+                const isSelected = selectedZones.includes(name);
 
                 return (
-                    < GeoJSON
-                        key={zoneID}
+                    <GeoJSON
+                        key={name}
                         data={zone}
                         pathOptions={{
                             color: isSelected ? "#2E7D32" : "#C8663A",
@@ -42,17 +36,20 @@ export default function ZurichMap({ selectedPoly, setSelectedPoly }) {
                             fillOpacity: isSelected ? 0.45 : 0.15,
                         }}
                         eventHandlers={{
-                            click: () => setSelectedPoly(zone)
-                        }}>
+                            click: () => onToggleZone(name),
+                        }}
+                    >
                         <Popup>
                             <div style={{ textAlign: "center" }}>
-                                <strong>{zone.properties.name}</strong>
-                                <div>Passanten: {zoneTotal}</div>
+                                <strong>{name}</strong>
+                                <div style={{ fontSize: "0.8rem", marginTop: "4px", color: isSelected ? "#2E7D32" : "#666" }}>
+                                    {isSelected ? "✓ Ausgewählt" : "Klicken zum Auswählen"}
+                                </div>
                             </div>
                         </Popup>
                     </GeoJSON>
                 );
             })}
-        </MapContainer >
+        </MapContainer>
     );
 }

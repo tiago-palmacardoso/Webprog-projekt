@@ -1,36 +1,63 @@
-import './App.css';
-import Footer from './components/Footer';
-import Header from './components/Header';
-import Home from './components/Home';
-import Contest from './components/Contest';
-import ZurichMap from './components/ZurichMap';
-import Charts from './components/Charts';
-import Sidebar from './components/Sidebar';
-import { useState } from 'react';
-
+import { useState } from "react";
+import Header from "./components/Header";
+import Home from "./components/Home";
+import Contest from "./components/Contest";
+import Sidebar from "./components/Sidebar";
+import ZurichMap from "./components/ZurichMap";
+import Charts from "./components/Charts";
+import Footer from "./components/Footer";
+import "./App.css";
 
 export default function App() {
-  //Map
-  const [selectedPoly, setSelectedPoly] = useState({})
+  // Solo una lista di nomi, es: ["Bahnhofstrasse (Nord)"]
+  const [selectedZones, setSelectedZones] = useState([]);
+  const [year, setYear] = useState("all");
+  const [month, setMonth] = useState("all");
 
+  function toggleZone(zoneName) {
+    setSelectedZones((prev) =>
+      prev.includes(zoneName)
+        ? prev.filter((name) => name !== zoneName)
+        : [...prev, zoneName]
+    );
+  }
 
+  function resetFilters() {
+    setSelectedZones([]);
+    setYear("all");
+    setMonth("all");
+  }
 
   return (
-    <div className='app'>
+    <div className="app">
       <Header />
       <Home />
 
-
-      <div className='sections'>
+      <div className="sections">
         <Contest />
-        <div className='map-section'>
-          <Sidebar selectedPoly={selectedPoly} />
-          <ZurichMap setSelectedPoly={setSelectedPoly} selectedPoly={selectedPoly} />
+        <div className="map-section">
+          <Sidebar
+            selectedZones={selectedZones}
+            year={year}
+            setYear={setYear}
+            month={month}
+            setMonth={setMonth}
+            onReset={resetFilters}
+          />
+          <ZurichMap
+            selectedZones={selectedZones}
+            onToggleZone={toggleZone}
+          />
         </div>
+        <Charts
+          selectedZones={selectedZones}
+          year={year}
+          month={month}
+          onToggleZone={toggleZone}
+          onReset={resetFilters}
+        />
+      </div>
 
-        <Charts />
-
-      </div >
       <Footer />
     </div>
   );
