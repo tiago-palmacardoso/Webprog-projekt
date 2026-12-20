@@ -14,6 +14,7 @@ export default function App() {
   const [selectedPoly, setSelectedPoly] = useState({})
 
 
+
   return (
     <div className='app'>
       <Header />
@@ -24,7 +25,7 @@ export default function App() {
         <Contest />
         <div className='map-section'>
           <Sidebar selectedPoly={selectedPoly} />
-          <ZurichMap setSelectedPoly={setSelectedPoly} />
+          <ZurichMap setSelectedPoly={setSelectedPoly} selectedPoly={selectedPoly} />
         </div>
 
         <Charts />

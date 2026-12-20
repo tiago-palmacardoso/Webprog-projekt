@@ -3,17 +3,12 @@ import './Contest.css'
 export default function Contest() {
     return (
         <section id="contest" className='contest'>
-            <h1>Forschungsfrage</h1>
-            <h2>Wie beeinflussen Wetterbedingungen, Tageszeit und Temperatur das Fussgängeraufkommen?</h2>
+            <h1>Fokusgrage</h1>
+            <h2>Inwiefern unterscheidet sich der prozentuale Rückgang des Fussgängeraufkommens bei Regen im Vergleich zu klarem Wetter zwischen den vier Messstandorten über die Erhebungsjahre hinweg?</h2>
             <div className="contest-grid">
                 <article>
-                    <h3>Kontext</h3>
-                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas posuere ultricies dui nec eleifend. Cras pretium dictum tristique. Proin efficitur, elit quis ornare tempor, purus ligula dictum sapien, sed mattis turpis dolor vitae nunc. Sed eu magna eu justo sagittis aliquam. Etiam urna turpis, laoreet eu dui eu, ultricies cursus dui. Aenean consequat ipsum ut ex tincidunt rutrum. Etiam id purus et nunc vulputate blandit. Suspendisse tincidunt nunc sit amet ligula aliquam, nec venenatis felis tempor. Sed eget ligula ac tellus malesuada semper eu vel sem. Donec et condimentum mauris, a sodales magna. Curabitur interdum scelerisque quam, ut scelerisque dolor ullamcorper interdum. Sed lobortis non eros sit amet volutpat. Proin arcu risus, viverra sed quam id, lobortis venenatis odio. Suspendisse nec diam tincidunt, posuere nunc gravida, vulputate sapien. Duis sagittis urna vel nulla facilisis feugiat. Nullam eget justo mauris. </p>
-                </article>
-
-                <article>
-                    <h3>Movivation</h3>
-                    <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas posuere ultricies dui nec eleifend. Cras pretium dictum tristique. Proin efficitur, elit quis ornare tempor, purus ligula dictum sapien, sed mattis turpis dolor vitae nunc. Sed eu magna eu justo sagittis aliquam. Etiam urna turpis, laoreet eu dui eu, ultricies cursus dui. Aenean consequat ipsum ut ex tincidunt rutrum. Etiam id purus et nunc vulputate blandit. Suspendisse tincidunt nunc sit amet ligula aliquam, nec venenatis felis tempor. Sed eget ligula ac tellus malesuada semper eu vel sem. Donec et condimentum mauris, a sodales magna. Curabitur interdum scelerisque quam, ut scelerisque dolor ullamcorper interdum. Sed lobortis non eros sit amet volutpat. Proin arcu risus, viverra sed quam id, lobortis venenatis odio. Suspendisse nec diam tincidunt, posuere nunc gravida, vulputate sapien. Duis sagittis urna vel nulla facilisis feugiat. Nullam eget justo mauris. </p>
+                    <h3>Kontext & Motivation</h3>
+                    <p>Diese Analyse vergleicht die Auswirkungen von Regen auf die durchschnittliche stündliche Passantenfrequenz in den vier Abschnitten der Zürcher Innenstadt (Bahnhofstrasse Nord, Mitte, Süd und Lintheschergasse). Ziel ist es, herauszufinden, welche Bereiche widerstandsfähiger gegenüber schlechtem Wetter sind (beispielsweise dank der Präsenz von Geschäften, Büros oder wichtigen Durchgangswegen) und welche hingegen bei Regen den stärksten Rückgang verzeichnen. Diese Informationen sind sowohl für den lokalen Handel als auch für die Stadtplanung und die Attraktivität des öffentlichen Raums nützlich.</p>
                 </article>
             </div>
 

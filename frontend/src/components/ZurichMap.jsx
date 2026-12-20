@@ -2,17 +2,17 @@ import './ZurichMap.css';
 import { MapContainer, TileLayer, GeoJSON, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import zurich_bahnhof_poly from "../data/zurich_bahnhof_polygons.json";
-import Button from '@mui/material/Button';
+import TeilData from "../data/Teildatensatz.json";
 
-export default function ZurichMap({ setSelectedPoly }) {
+export default function ZurichMap({ selectedPoly, setSelectedPoly }) {
     const measureZones = zurich_bahnhof_poly.features;
+
+
     return (
         <MapContainer
-            center={[47.373126, 8.538287
-
-            ]}
+            center={[47.373126, 8.538287]}
             zoom={15}
-            style={{ height: "80vh", width: "100%" }}
+            style={{ height: "600px", width: "100%" }}
             maxBounds={[[47.35, 8.50], [47.40, 8.58]]}
             scrollWheelZoom={false}
         >
@@ -24,17 +24,35 @@ export default function ZurichMap({ setSelectedPoly }) {
                 bounds={[[45.398181, 5.140242], [48.230651, 11.47757]]}
             />
 
-            {measureZones.map((zone) => (
-                <GeoJSON key={zone.properties.hystreet_location_id} data={zone}
-                    style={{ color: "#C8663A", weight: 2 }}>
-                    <Popup>
-                        <div style={{ textAlign: "center" }}>
-                            {zone.properties.name}
-                            <Button variant="contained" color="success" size="medium" onClick={() => setSelectedPoly(zone)}>Zone Information</Button>
-                        </div>
-                    </Popup>
-                </GeoJSON>
-            ))}
-        </MapContainer>
-    )
+            {measureZones.map((zone) => {
+                const zoneID = zone.properties.hystreet_location_id;
+                const isSelected = selectedPoly?.properties?.hystreet_location_id === zoneID;
+
+                const zoneTotal = TeilData
+                    .filter((r) => Number(r.location_id) === Number(zoneID))
+                    .reduce((sum, r) => sum + (r.pedestrians_count || 0), 0).toLocaleString('de-CH');
+
+                return (
+                    < GeoJSON
+                        key={zoneID}
+                        data={zone}
+                        pathOptions={{
+                            color: isSelected ? "#2E7D32" : "#C8663A",
+                            weight: isSelected ? 5 : 2,
+                            fillOpacity: isSelected ? 0.45 : 0.15,
+                        }}
+                        eventHandlers={{
+                            click: () => setSelectedPoly(zone)
+                        }}>
+                        <Popup>
+                            <div style={{ textAlign: "center" }}>
+                                <strong>{zone.properties.name}</strong>
+                                <div>Passanten: {zoneTotal}</div>
+                            </div>
+                        </Popup>
+                    </GeoJSON>
+                );
+            })}
+        </MapContainer >
+    );
 }
