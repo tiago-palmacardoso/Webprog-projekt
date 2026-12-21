@@ -61,7 +61,10 @@ Webprog-projekt/
 ## Lokale Installation & Start
 
 ### 1. Datensatz bereitstellen
-Da die CSV-Datei (`~26 MB`) über `.gitignore` ausgeschlossen ist, muss `hystreet_fussgaengerfrequenzen_seit2021.csv` vor dem Start in folgenden Ordner gelegt werden:
+Die CSV-Datei (`~26 MB`) ist über `.gitignore` vom Repository ausgeschlossen und muss vor dem Start manuell bereitgestellt werden:
+
+- Quelle: Moodle (`Gesamtdatensatz.csv`) oder Open Data Portal der Stadt Zürich (*Passantenfrequenzen an der Bahnhofstrasse – Stundenwerte*)
+- Datei umbenennen in `hystreet_fussgaengerfrequenzen_seit2021.csv` und ablegen unter:
 
 ```text
 backend/data/hystreet_fussgaengerfrequenzen_seit2021.csv
@@ -76,7 +79,9 @@ pip install fastapi uvicorn pandas altair
 uvicorn main:app --reload
 ```
 
-Das Backend läuft anschliessend unter: `http://127.0.0.1:8000` (API-Test: `http://127.0.0.1:8000/api/test`).
+> **Hinweis (conda / Miniforge):** Falls `pip` oder `uvicorn` nicht gefunden werden, die Pakete mit `conda install fastapi uvicorn pandas altair` installieren und den Server mit `python -m uvicorn main:app --reload` starten.
+
+Das Backend läuft anschliessend unter: `http://127.0.0.1:8000` (API-Test: `http://127.0.0.1:8000/api/test`, interaktive API-Dokumentation: `http://127.0.0.1:8000/docs`).
 
 ### 3. Frontend starten (React / Vite)
 In einem zweiten Terminal in das Verzeichnis `frontend` wechseln, Pakete installieren und den Entwicklungsserver starten:
