@@ -6,7 +6,7 @@ export default function Header() {
             <a href='#home'>HOME</a>
             <a href='#contest'>AUSGANGSLAGE</a>
             <a href='#map'>KARTE</a>
-            <a href="#charts">GRAPHIKEN</a>
+            <a href="#charts">GRAFIKEN</a>
             <a href='#credits'>CREDITS</a>
         </header>
     )

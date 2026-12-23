@@ -1,25 +1,53 @@
 import altair as alt
 
+COLOR_DARK = "#1F3B32"
+COLOR_ACCENT = "#C8663A"
+COLOR_MUTED = "#556B63"
+COLOR_GRID = "#E5DFD3"
+
 
 def _filter_df(df, year=None, month=None):
-    sub = df[
+    filtered_df = df[
         (df["timestamp"] >= "2022-03-03")
         & (df["weather_condition"].isin(["rain", "clear-day"]))
     ].copy()
-    sub["ts_local"] = sub["timestamp"].dt.tz_convert("Europe/Zurich")
+    filtered_df["ts_local"] = filtered_df["timestamp"].dt.tz_convert("Europe/Zurich")
 
     if year and year != "all":
-        sub = sub[sub["ts_local"].dt.year == int(year)]
+        filtered_df = filtered_df[filtered_df["ts_local"].dt.year == int(year)]
     if month and month != "all":
-        sub = sub[sub["ts_local"].dt.month == int(month)]
-    return sub
+        filtered_df = filtered_df[filtered_df["ts_local"].dt.month == int(month)]
+
+    return filtered_df
+
+
+def _style_chart(chart, title, subtitle):
+    return (
+        chart.properties(
+            width="container",
+            height=260,
+            title=alt.TitleParams(
+                text=title,
+                subtitle=subtitle,
+                color=COLOR_DARK,
+                subtitleColor=COLOR_MUTED,
+                fontSize=18,
+                subtitleFontSize=12,
+                anchor="start",
+                offset=12,
+            ),
+            background="transparent",
+        )
+        .configure_view(strokeWidth=0)
+        .to_dict()
+    )
 
 
 def build_fokus_chart(df, locations=None, year=None, month=None):
-    sub = _filter_df(df, year, month)
+    filtered_df = _filter_df(df, year, month)
 
     stats = (
-        sub.groupby(["location_name", "weather_condition"])["pedestrians_count"]
+        filtered_df.groupby(["location_name", "weather_condition"])["pedestrians_count"]
         .agg(["mean", "count"])
         .unstack()
         .dropna()
@@ -33,22 +61,17 @@ def build_fokus_chart(df, locations=None, year=None, month=None):
     plot_df["label"] = plot_df["pct_change"].map(lambda v: f"{v:.1f}%")
 
     if locations:
+        predicate = alt.FieldOneOfPredicate(field="location_name", oneOf=locations)
         color_cond = alt.condition(
-            alt.FieldOneOfPredicate(field="location_name", oneOf=locations),
-            alt.value("#1F3B32"),
-            alt.value("#C8663A"),
+            predicate, alt.value(COLOR_DARK), alt.value(COLOR_ACCENT)
         )
-        opacity_cond = alt.condition(
-            alt.FieldOneOfPredicate(field="location_name", oneOf=locations),
-            alt.value(1.0),
-            alt.value(0.45),
-        )
+        opacity_cond = alt.condition(predicate, alt.value(1.0), alt.value(0.45))
     else:
         best_zone = plot_df.loc[plot_df["pct_change"].idxmax(), "location_name"]
         color_cond = alt.condition(
             alt.datum.location_name == best_zone,
-            alt.value("#1F3B32"),
-            alt.value("#C8663A"),
+            alt.value(COLOR_DARK),
+            alt.value(COLOR_ACCENT),
         )
         opacity_cond = alt.value(1.0)
 
@@ -59,7 +82,7 @@ def build_fokus_chart(df, locations=None, year=None, month=None):
             sort="-x",
             axis=alt.Axis(
                 labelFontSize=13,
-                labelColor="#1F3B32",
+                labelColor=COLOR_DARK,
                 labelFontWeight="bold",
                 labelPadding=10,
             ),
@@ -69,13 +92,17 @@ def build_fokus_chart(df, locations=None, year=None, month=None):
             title="Prozentuale Veränderung bei Regen (%)",
             scale=alt.Scale(zero=True),
             axis=alt.Axis(
-                labelColor="#1F3B32", titleColor="#1F3B32", gridColor="#E5DFD3"
+                labelColor=COLOR_DARK,
+                titleColor=COLOR_DARK,
+                gridColor=COLOR_GRID,
             ),
         ),
     )
 
     bars = base.mark_bar(
-        size=36, cornerRadiusTopLeft=6, cornerRadiusBottomLeft=6
+        size=36,
+        cornerRadiusTopLeft=6,
+        cornerRadiusBottomLeft=6,
     ).encode(
         color=color_cond,
         opacity=opacity_cond,
@@ -96,44 +123,31 @@ def build_fokus_chart(df, locations=None, year=None, month=None):
         fontSize=13,
     ).encode(text="label:N")
 
-    return (
-        (bars + labels)
-        .properties(
-            width="container",
-            height=260,
-            title=alt.TitleParams(
-                text="Rückgang bei Regen",
-                subtitle="Klicke auf einen Balken zum Auswählen",
-                color="#1F3B32",
-                subtitleColor="#556B63",
-                fontSize=18,
-                subtitleFontSize=12,
-                anchor="start",
-                offset=12,
-            ),
-            background="transparent",
-        )
-        .configure_view(strokeWidth=0)
-        .to_dict()
+    return _style_chart(
+        bars + labels,
+        title="Rückgang bei Regen",
+        subtitle="Klicke auf einen Balken zum Auswählen",
     )
 
 
 def build_exploration_chart(
     df, locations=None, year=None, month=None, hour_from=0, hour_to=23
 ):
-    sub = _filter_df(df, year, month)
+    filtered_df = _filter_df(df, year, month)
     if locations:
-        sub = sub[sub["location_name"].isin(locations)]
+        filtered_df = filtered_df[filtered_df["location_name"].isin(locations)]
 
-    sub["hour"] = sub["ts_local"].dt.hour
-    sub = sub[(sub["hour"] >= hour_from) & (sub["hour"] <= hour_to)]
+    filtered_df["hour"] = filtered_df["ts_local"].dt.hour
+    filtered_df = filtered_df[
+        (filtered_df["hour"] >= hour_from) & (filtered_df["hour"] <= hour_to)
+    ]
 
-    hourly = (
-        sub.groupby(["hour", "weather_condition"])["pedestrians_count"]
+    hourly_df = (
+        filtered_df.groupby(["hour", "weather_condition"])["pedestrians_count"]
         .agg(mean_count="mean", n_hours="count")
         .reset_index()
     )
-    hourly["wetter_label"] = hourly["weather_condition"].map(
+    hourly_df["weather_label"] = hourly_df["weather_condition"].map(
         {
             "clear-day": "Klares Wetter (clear-day)",
             "rain": "Regen (rain)",
@@ -147,53 +161,52 @@ def build_exploration_chart(
     else:
         zone_text = f"{len(locations)} Standorte ausgewählt"
 
-    return (
-        alt.Chart(hourly)
+    chart = (
+        alt.Chart(hourly_df)
         .mark_line(point=True, strokeWidth=3)
         .encode(
             x=alt.X(
                 "hour:O",
                 title="Tageszeit (Stunde, Europe/Zurich)",
-                axis=alt.Axis(labelAngle=0, labelColor="#1F3B32", titleColor="#1F3B32"),
+                axis=alt.Axis(
+                    labelAngle=0,
+                    labelColor=COLOR_DARK,
+                    titleColor=COLOR_DARK,
+                ),
             ),
             y=alt.Y(
                 "mean_count:Q",
                 title="Ø Passanten pro Stunde",
                 axis=alt.Axis(
-                    labelColor="#1F3B32", titleColor="#1F3B32", gridColor="#E5DFD3"
+                    labelColor=COLOR_DARK,
+                    titleColor=COLOR_DARK,
+                    gridColor=COLOR_GRID,
                 ),
             ),
             color=alt.Color(
-                "wetter_label:N",
+                "weather_label:N",
                 title=None,
                 scale=alt.Scale(
                     domain=["Klares Wetter (clear-day)", "Regen (rain)"],
-                    range=["#C8663A", "#1F3B32"],
+                    range=[COLOR_ACCENT, COLOR_DARK],
                 ),
-                legend=alt.Legend(orient="top", labelFontSize=12, labelColor="#1F3B32"),
+                legend=alt.Legend(
+                    orient="top",
+                    labelFontSize=12,
+                    labelColor=COLOR_DARK,
+                ),
             ),
             tooltip=[
                 alt.Tooltip("hour:O", title="Stunde (CH)"),
-                alt.Tooltip("wetter_label:N", title="Wetter"),
+                alt.Tooltip("weather_label:N", title="Wetter"),
                 alt.Tooltip("mean_count:Q", title="Ø Passanten/h", format=".0f"),
                 alt.Tooltip("n_hours:Q", title="Messstunden (n)", format=","),
             ],
         )
-        .properties(
-            width="container",
-            height=260,
-            title=alt.TitleParams(
-                text=f"Tagesverlauf: {zone_text}",
-                subtitle=f"Zeitfenster: {hour_from:02d}:00 – {hour_to:02d}:00 Uhr",
-                color="#1F3B32",
-                subtitleColor="#556B63",
-                fontSize=18,
-                subtitleFontSize=12,
-                anchor="start",
-                offset=12,
-            ),
-            background="transparent",
-        )
-        .configure_view(strokeWidth=0)
-        .to_dict()
+    )
+
+    return _style_chart(
+        chart,
+        title=f"Tagesverlauf: {zone_text}",
+        subtitle=f"Zeitfenster: {hour_from:02d}:00 – {hour_to:02d}:00 Uhr",
     )

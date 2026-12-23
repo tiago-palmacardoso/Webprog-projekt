@@ -1,92 +1,136 @@
-import './Sidebar.css';
-import { useEffect, useState } from 'react';
-import { Card, CardContent, Typography, Box, TextField, MenuItem, Divider, Button } from '@mui/material';
+import "./Sidebar.css";
+import { useEffect, useState } from "react";
+import {
+    Card,
+    CardContent,
+    Typography,
+    Box,
+    TextField,
+    MenuItem,
+    Divider,
+    Button,
+} from "@mui/material";
 
-const API = 'http://127.0.0.1:8000/api';
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-export default function Sidebar({ selectedZones = [], year, setYear, month, setMonth, onReset }) {
-    const [data, setData] = useState({
-        years: [],
-        months: [],
-        total: 0,
-        adults: 0,
-        children: 0,
-        ltr: 0,
-        rtl: 0,
-        ltr_label: 'Richtung LTR',
-        rtl_label: 'Richtung RTL',
-    });
+const INITIAL_SUMMARY = {
+    years: [],
+    months: [],
+    total: 0,
+    adults: 0,
+    children: 0,
+    ltr: 0,
+    rtl: 0,
+    ltr_label: "Direction LTR",
+    rtl_label: "Direction RTL",
+};
 
-    const zoneKey = selectedZones.join(',');
-    const zoneLabel = selectedZones.length === 0 ? 'Alle 4 Zonen' : selectedZones.join(', ');
+function formatNumber(value) {
+    return (value ?? 0).toLocaleString("de-CH");
+}
+
+export default function Sidebar({
+    selectedZones = [],
+    year,
+    setYear,
+    month,
+    setMonth,
+    onReset,
+}) {
+    const [summary, setSummary] = useState(INITIAL_SUMMARY);
+
+    const zoneKey = selectedZones.join(",");
+    const zoneLabel =
+        selectedZones.length === 0 ? "All 4 Zones" : selectedZones.join(", ");
 
     useEffect(() => {
         const params = new URLSearchParams();
-        if (zoneKey) params.set('locations', zoneKey);
-        if (year !== 'all') params.set('year', year);
-        if (month !== 'all') params.set('month', month);
+        if (zoneKey) params.set("locations", zoneKey);
+        if (year !== "all") params.set("year", year);
+        if (month !== "all") params.set("month", month);
 
-        fetch(`${API}/summary?${params}`)
+        fetch(`${API_BASE_URL}/summary?${params}`)
             .then((res) => res.json())
-            .then((json) => setData(json));
+            .then((data) => setSummary(data));
     }, [zoneKey, year, month]);
 
-    const fmt = (n) => (n ?? 0).toLocaleString('de-CH');
+    function handleYearChange(e) {
+        setYear(e.target.value);
+        setMonth("all");
+    }
 
     return (
-        <div className='aside'>
+        <div className="aside">
             <Card sx={{ minWidth: 350, minHeight: 580 }}>
                 <CardContent>
-                    <Typography variant='h5' component="div" gutterBottom>
-                        Informationen zur Umgebung
+                    <Typography variant="h5" component="div" gutterBottom>
+                        Area Information
                     </Typography>
-                    <p><strong>Zone:</strong> {zoneLabel}</p>
+                    <p>
+                        <strong>Zone:</strong> {zoneLabel}
+                    </p>
 
-                    <Box sx={{ display: 'flex', gap: 2, my: 2 }}>
+                    <Box sx={{ display: "flex", gap: 2, my: 2 }}>
                         <TextField
                             select
-                            label="Jahr"
+                            label="Year"
                             size="small"
                             fullWidth
                             value={year}
-                            onChange={(e) => {
-                                setYear(e.target.value);
-                                setMonth('all');
-                            }}
+                            onChange={handleYearChange}
                         >
-                            <MenuItem value="all">Alle</MenuItem>
-                            {data.years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
+                            <MenuItem value="all">All</MenuItem>
+                            {summary.years.map((yearOption) => (
+                                <MenuItem key={yearOption} value={yearOption}>
+                                    {yearOption}
+                                </MenuItem>
+                            ))}
                         </TextField>
 
                         <TextField
                             select
-                            label="Monat"
+                            label="Month"
                             size="small"
                             fullWidth
                             value={month}
                             onChange={(e) => setMonth(e.target.value)}
                         >
-                            <MenuItem value="all">Alle</MenuItem>
-                            {data.months.map((m) => <MenuItem key={m} value={m}>{m}</MenuItem>)}
+                            <MenuItem value="all">All</MenuItem>
+                            {summary.months.map((monthOption) => (
+                                <MenuItem key={monthOption} value={monthOption}>
+                                    {monthOption}
+                                </MenuItem>
+                            ))}
                         </TextField>
                     </Box>
 
-                    <Button variant="outlined" size="small" onClick={onReset} sx={{ mb: 2 }}>
-                        Filter zurücksetzen
+                    <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={onReset}
+                        sx={{ mb: 2 }}
+                    >
+                        Reset filters
                     </Button>
 
                     <div>
-                        <p>Passanten gesamt: {fmt(data.total)}</p>
-                        <p>Total Erwachsene: {fmt(data.adults)}</p>
-                        <p>Total Kinder: {fmt(data.children)}</p>
+                        <p>Total pedestrians: {formatNumber(summary.total)}</p>
+                        <p>Total adults: {formatNumber(summary.adults)}</p>
+                        <p>Total children: {formatNumber(summary.children)}</p>
                     </div>
 
                     <Divider sx={{ my: 2 }} />
 
                     <div>
-                        <p><strong>Fahrtrichtungen:</strong></p>
-                        <p>{data.ltr_label}: {fmt(data.ltr)}</p>
-                        <p>{data.rtl_label}: {fmt(data.rtl)}</p>
+                        <p>
+                            <strong>Directions:</strong>
+                        </p>
+                        <p>
+                            {summary.ltr_label}: {formatNumber(summary.ltr)}
+                        </p>
+                        <p>
+                            {summary.rtl_label}: {formatNumber(summary.rtl)}
+                        </p>
                     </div>
                 </CardContent>
             </Card>

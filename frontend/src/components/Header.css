@@ -15,7 +15,7 @@
 
 .header a {
     color: var(--header-text);
-    font-weight: 1000;
+    font-weight: 900;
     transition: color 0.3s;
     border: 2px inset var(--accent);
     padding: 10px;

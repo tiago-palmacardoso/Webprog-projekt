@@ -5,7 +5,6 @@ from charts import build_fokus_chart, build_exploration_chart
 
 app = FastAPI()
 
-# Permette al frontend React (es. localhost:5173) di chiamare questo server
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -13,17 +12,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Carica il dataset completo una sola volta all'avvio
 df = pd.read_csv("hystreet_fussgaengerfrequenzen_seit2021.csv")
 df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
+
+
+def parse_locations(locations: str | None) -> list[str] | None:
+    if not locations:
+        return None
+    cleaned = [item.strip() for item in locations.split(",") if item.strip()]
+    return cleaned or None
 
 
 @app.get("/api/test")
 def test():
     return {
-        "messaggio": "Backend attivo!",
-        "righe_totali": len(df),
-        "stazioni": df["location_name"].unique().tolist(),
+        "message": "Backend is active!",
+        "total_rows": len(df),
+        "stations": df["location_name"].unique().tolist(),
     }
 
 
@@ -33,8 +38,12 @@ def fokusfrage(
     year: str | None = None,
     month: str | None = None,
 ):
-    loc_list = locations.split(",") if locations else None
-    return build_fokus_chart(df, locations=loc_list, year=year, month=month)
+    return build_fokus_chart(
+        df,
+        locations=parse_locations(locations),
+        year=year,
+        month=month,
+    )
 
 
 @app.get("/api/exploration")
@@ -45,10 +54,9 @@ def exploration(
     hour_from: int = 0,
     hour_to: int = 23,
 ):
-    loc_list = locations.split(",") if locations else None
     return build_exploration_chart(
         df,
-        locations=loc_list,
+        locations=parse_locations(locations),
         year=year,
         month=month,
         hour_from=hour_from,
@@ -62,36 +70,37 @@ def summary(
     year: str | None = None,
     month: str | None = None,
 ):
-    # Stessa pulizia di charts.py: esclude il periodo di test pre-03.03.2022 e converte in ora locale
-    sub = df[df["timestamp"] >= "2022-03-03"].copy()
-    sub["ts_local"] = sub["timestamp"].dt.tz_convert("Europe/Zurich")
+    filtered_df = df[df["timestamp"] >= "2022-03-03"].copy()
+    filtered_df["ts_local"] = filtered_df["timestamp"].dt.tz_convert("Europe/Zurich")
 
-    # Anni e mesi disponibili (per riempire le tendine della Sidebar)
-    years = sorted(sub["ts_local"].dt.year.unique().astype(str).tolist())
-    year_sub = (
-        sub if not year or year == "all" else sub[sub["ts_local"].dt.year == int(year)]
+    years = sorted(filtered_df["ts_local"].dt.year.unique().astype(str).tolist())
+    year_df = (
+        filtered_df
+        if not year or year == "all"
+        else filtered_df[filtered_df["ts_local"].dt.year == int(year)]
     )
-    months = sorted(f"{m:02d}" for m in year_sub["ts_local"].dt.month.unique().tolist())
+    months = sorted(f"{m:02d}" for m in year_df["ts_local"].dt.month.unique().tolist())
 
-    # Filtra per zone, anno e mese
-    loc_list = (
-        [x.strip() for x in locations.split(",") if x.strip()] if locations else None
-    )
+    loc_list = parse_locations(locations)
     if loc_list:
-        sub = sub[sub["location_name"].isin(loc_list)]
+        filtered_df = filtered_df[filtered_df["location_name"].isin(loc_list)]
     if year and year != "all":
-        sub = sub[sub["ts_local"].dt.year == int(year)]
+        filtered_df = filtered_df[filtered_df["ts_local"].dt.year == int(year)]
     if month and month != "all":
-        sub = sub[sub["ts_local"].dt.month == int(month)]
+        filtered_df = filtered_df[filtered_df["ts_local"].dt.month == int(month)]
 
     return {
         "years": years,
         "months": months,
-        "total": int(sub["pedestrians_count"].sum()),
-        "adults": int(sub["adult_pedestrians_count"].sum()),
-        "children": int(sub["child_pedestrians_count"].sum()),
-        "ltr": int(sub["ltr_pedestrians_count"].sum()),
-        "rtl": int(sub["rtl_pedestrians_count"].sum()),
-        "ltr_label": sub["ltr_label"].iloc[0] if not sub.empty else "Richtung LTR",
-        "rtl_label": sub["rtl_label"].iloc[0] if not sub.empty else "Richtung RTL",
+        "total": int(filtered_df["pedestrians_count"].sum()),
+        "adults": int(filtered_df["adult_pedestrians_count"].sum()),
+        "children": int(filtered_df["child_pedestrians_count"].sum()),
+        "ltr": int(filtered_df["ltr_pedestrians_count"].sum()),
+        "rtl": int(filtered_df["rtl_pedestrians_count"].sum()),
+        "ltr_label": filtered_df["ltr_label"].iloc[0]
+        if not filtered_df.empty
+        else "Direction LTR",
+        "rtl_label": filtered_df["rtl_label"].iloc[0]
+        if not filtered_df.empty
+        else "Direction RTL",
     }

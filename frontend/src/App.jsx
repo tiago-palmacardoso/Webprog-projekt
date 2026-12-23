@@ -33,13 +33,11 @@ export default function App() {
       <section id="home">
         <Home />
       </section>
-
       <div className="sections">
         <section id="contest">
           <Contest />
         </section>
-
-        <div id="map" className="map-section">
+        <section id="map" className="map-section">
           <Sidebar
             selectedZones={selectedZones}
             year={year}
@@ -52,8 +50,7 @@ export default function App() {
             selectedZones={selectedZones}
             onToggleZone={toggleZone}
           />
-        </div>
-
+        </section>
         <section id="charts">
           <Charts
             selectedZones={selectedZones}
@@ -64,7 +61,6 @@ export default function App() {
           />
         </section>
       </div>
-
       <footer id="credits">
         <Footer />
       </footer>
